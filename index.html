@@ -1,0 +1,2148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="manifest" href="./manifest.json" />
+<meta name="theme-color" content="#0d1410" />
+<link rel="icon" href="./icon-192.png" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+<title>Mon Portefeuille</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1410;
+    --bg-2:#0a100c;
+    --surface:#16211a;
+    --surface-2:#1c2a20;
+    --line: rgba(236,231,216,0.09);
+    --line-strong: rgba(236,231,216,0.16);
+    --gold:#d4af6a;
+    --gold-dim:#a98a52;
+    --green:#5cb787;
+    --red:#d1665a;
+    --text:#ece7d8;
+    --text-muted:#8a9a8d;
+    --font-display:'Fraunces', serif;
+    --font-body:'Inter', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+    --radius: 14px;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:
+      radial-gradient(1200px 600px at 50% -10%, rgba(212,175,106,0.07), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{
+    max-width:480px;
+    margin:0 auto;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+    background:linear-gradient(180deg, var(--bg-2) 0%, var(--bg) 140px, var(--bg) 100%);
+  }
+
+  /* ---------- Header ---------- */
+  header.top{
+    padding:22px 20px 18px;
+    position:relative;
+  }
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--gold-dim);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .gear-btn{
+    background:none;border:none;color:var(--text-muted);font-size:18px;cursor:pointer;
+    padding:4px; line-height:1; border-radius:8px;
+  }
+  .gear-btn:active{ background:var(--surface); }
+  h1.brand{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:22px;
+    margin:2px 0 16px;
+    letter-spacing:.01em;
+  }
+  h1.brand span{ color:var(--gold); }
+  .signature{
+    font-family:'Caveat', cursive;
+    font-size:17px;
+    color:var(--gold-dim);
+    text-align:right;
+    margin-top:10px;
+    transform:rotate(-1.5deg);
+    opacity:.85;
+  }
+
+  .balance-card{
+    background:linear-gradient(155deg, var(--surface-2), var(--surface));
+    border:1px solid var(--line-strong);
+    border-radius:18px;
+    padding:22px 20px 18px;
+    position:relative;
+    overflow:hidden;
+  }
+  .balance-card::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image: repeating-linear-gradient(180deg, transparent 0 27px, var(--line) 27px 28px);
+    opacity:.5;
+    pointer-events:none;
+  }
+  .balance-label{
+    font-size:12px; color:var(--text-muted); letter-spacing:.04em;
+    position:relative;
+  }
+  .balance-amount{
+    font-family:var(--font-mono);
+    font-size:38px;
+    font-weight:600;
+    margin-top:4px;
+    position:relative;
+    letter-spacing:-0.01em;
+  }
+  .balance-sub{
+    display:flex; gap:14px; margin-top:16px; position:relative;
+  }
+  .balance-pill{
+    flex:1;
+    background:rgba(0,0,0,0.18);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:9px 10px;
+  }
+  .balance-pill .lbl{ font-size:10.5px; color:var(--text-muted); display:flex; align-items:center; gap:5px; }
+  .balance-pill .val{ font-family:var(--font-mono); font-size:14.5px; font-weight:600; margin-top:3px; }
+
+  /* ---------- Main / views ---------- */
+  main{
+    flex:1;
+    padding:6px 20px 100px;
+  }
+  .view{ display:none; animation: fadein .28s ease; }
+  .view.active{ display:block; }
+  @keyframes fadein{ from{ opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  h2.view-title{
+    font-family:var(--font-display);
+    font-size:19px;
+    font-weight:600;
+    margin:18px 0 12px;
+  }
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px;
+    margin-bottom:14px;
+  }
+  .card h3{
+    font-family:var(--font-body);
+    font-size:12.5px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--text-muted);
+    margin:0 0 12px;
+    font-weight:600;
+  }
+
+  /* forms */
+  .field{ margin-bottom:12px; }
+  .field label{
+    display:block; font-size:12px; color:var(--text-muted); margin-bottom:6px;
+  }
+  .field input, .field select{
+    width:100%;
+    background:var(--bg-2);
+    border:1px solid var(--line-strong);
+    color:var(--text);
+    border-radius:9px;
+    padding:11px 12px;
+    font-family:var(--font-body);
+    font-size:14.5px;
+  }
+  .field input:focus, .field select:focus{
+    outline:2px solid var(--gold-dim); outline-offset:0;
+    border-color:var(--gold-dim);
+  }
+  .field-row{ display:flex; gap:10px; }
+  .field-row .field{ flex:1; }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    width:100%;
+    padding:13px 16px;
+    border-radius:10px;
+    border:none;
+    font-family:var(--font-body);
+    font-weight:600;
+    font-size:14.5px;
+    cursor:pointer;
+    transition:transform .08s ease, filter .15s ease;
+  }
+  .btn:active{ transform:scale(0.98); }
+  .btn-expense{ background:var(--red); color:#2a1310; }
+  .btn-income{ background:var(--green); color:#0e2318; }
+  .btn-gold{ background:var(--gold); color:#2a2110; }
+  .btn-ghost{
+    background:transparent; border:1px solid var(--line-strong); color:var(--text-muted);
+    width:auto; padding:9px 14px; font-size:13px;
+  }
+  .btn-ghost.danger:active{ border-color:var(--red); color:var(--red); }
+
+  /* toggle deposit/retrait */
+  .seg{
+    display:flex; background:var(--bg-2); border-radius:10px; padding:4px; margin-bottom:14px;
+    border:1px solid var(--line);
+  }
+  .seg button{
+    flex:1; background:transparent; border:none; color:var(--text-muted);
+    padding:9px; border-radius:7px; font-family:var(--font-body); font-weight:600; font-size:13.5px;
+    cursor:pointer;
+  }
+  .seg button.active-deposit{ background:var(--green); color:#0e2318; }
+  .seg button.active-retrait{ background:var(--red); color:#2a1310; }
+
+  /* ledger rows (dotted leaders) */
+  .ledger-row{
+    display:flex; align-items:baseline; gap:8px; padding:9px 0;
+    border-bottom:1px dashed var(--line);
+  }
+  .ledger-row:last-child{ border-bottom:none; }
+  .ledger-row .name{ font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ledger-row .fill{ flex:1; border-bottom:1px dotted var(--line-strong); transform:translateY(-4px); min-width:8px; }
+  .ledger-row .amt{ font-family:var(--font-mono); font-size:13.5px; font-weight:600; white-space:nowrap; }
+  .amt.pos{ color:var(--green); }
+  .amt.neg{ color:var(--red); }
+
+  .empty{
+    text-align:center; color:var(--text-muted); font-size:13px; padding:22px 10px;
+  }
+
+  /* category bars */
+  .cat-row{ margin-bottom:12px; }
+  .cat-row .top{ display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px; }
+  .cat-row .top .name{ display:flex; align-items:center; gap:7px; }
+  .cat-row .dot{ width:8px; height:8px; border-radius:50%; display:inline-block; }
+  .cat-row .amt{ font-family:var(--font-mono); font-size:12.5px; color:var(--text-muted); }
+  .track{ background:var(--bg-2); height:7px; border-radius:4px; overflow:hidden; }
+  .fill-bar{ height:100%; border-radius:4px; }
+
+  /* transaction list item (history) */
+  .tx-item{
+    display:flex; align-items:center; gap:12px; padding:12px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .tx-item:last-child{ border-bottom:none; }
+  .tx-icon{
+    width:36px; height:36px; border-radius:10px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-size:16px;
+  }
+  .tx-mid{ flex:1; min-width:0; }
+  .tx-name{ font-size:14px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tx-meta{ font-size:11.5px; color:var(--text-muted); margin-top:2px; }
+  .tx-amt{ font-family:var(--font-mono); font-size:13.5px; font-weight:600; flex-shrink:0; }
+
+  .chips{ display:flex; gap:8px; overflow-x:auto; padding-bottom:2px; margin-bottom:14px; }
+  .chip{
+    flex-shrink:0; padding:7px 13px; border-radius:100px; border:1px solid var(--line-strong);
+    font-size:12.5px; color:var(--text-muted); cursor:pointer; background:transparent; font-family:var(--font-body);
+  }
+  .chip.active{ background:var(--gold); color:#2a2110; border-color:var(--gold); font-weight:600; }
+
+  .row-between{ display:flex; align-items:center; justify-content:space-between; }
+
+  /* category chip list w/ delete */
+  .cat-manage-item{
+    display:flex; align-items:center; gap:10px; padding:10px 12px;
+    background:var(--surface-2); border-radius:10px; margin-bottom:8px;
+  }
+  .cat-manage-item .dot{ width:14px; height:14px; border-radius:5px; flex-shrink:0; }
+  .cat-manage-item .name{ flex:1; font-size:14px; }
+  .icon-btn{
+    background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:15px; padding:4px;
+  }
+  .icon-btn:active{ color:var(--red); }
+
+  /* ---------- Bottom nav ---------- */
+  nav.bottom{
+    position:fixed; left:50%; transform:translateX(-50%);
+    bottom:0; width:100%; max-width:480px;
+    background:rgba(13,20,16,0.92);
+    backdrop-filter:blur(10px);
+    border-top:1px solid var(--line-strong);
+    display:flex;
+    padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+    z-index:20;
+  }
+  nav.bottom button{
+    flex:1; background:none; border:none; color:var(--text-muted);
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    font-family:var(--font-body); font-size:10.5px; padding:6px 2px; cursor:pointer;
+    border-radius:10px;
+  }
+  nav.bottom button .ic{ font-size:19px; line-height:1; }
+  nav.bottom button.active{ color:var(--gold); }
+
+  /* ---------- Modal (catégories) ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,0.55);
+    display:none; align-items:flex-end; justify-content:center; z-index:50;
+  }
+  .modal-overlay.open{ display:flex; }
+  .modal{
+    background:var(--surface); width:100%; max-width:480px;
+    border-radius:20px 20px 0 0; padding:20px 20px calc(20px + env(safe-area-inset-bottom));
+    max-height:80vh; overflow-y:auto;
+    animation: slideup .22s ease;
+    border-top:1px solid var(--line-strong);
+  }
+  @keyframes slideup{ from{ transform:translateY(30px); opacity:0;} to{ transform:translateY(0); opacity:1;} }
+  .modal-handle{ width:36px; height:4px; background:var(--line-strong); border-radius:3px; margin:0 auto 16px; }
+
+  .toast{
+    position:fixed; left:50%; top:16px; transform:translateX(-50%) translateY(-30px);
+    background:var(--surface-2); border:1px solid var(--line-strong); color:var(--text);
+    padding:11px 18px; border-radius:100px; font-size:13px; z-index:100;
+    opacity:0; transition:all .25s ease; pointer-events:none;
+    box-shadow:0 10px 30px rgba(0,0,0,0.4);
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  .loading-screen{
+    position:fixed; inset:0; background:var(--bg); display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:10px; z-index:200; color:var(--text-muted);
+    font-family:var(--font-mono); font-size:13px;
+  }
+  .loading-screen .coin{ font-size:30px; animation:spin 1.1s linear infinite; }
+  @keyframes spin{ from{ transform:rotateY(0);} to{ transform:rotateY(360deg);} }
+
+  ::selection{ background:var(--gold); color:#2a2110; }
+
+  /* ---------- Menu "Plus" ---------- */
+  .menu-list{ display:flex; flex-direction:column; gap:10px; margin-top:16px; }
+  .menu-item{
+    display:flex; align-items:center; gap:14px; width:100%; text-align:left;
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px 14px; cursor:pointer; font-family:var(--font-body);
+  }
+  .menu-item:active{ background:var(--surface-2); }
+  .menu-item .mi-ic{ font-size:22px; flex-shrink:0; }
+  .menu-item .mi-txt{ flex:1; display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .menu-item .mi-txt b{ font-size:14.5px; color:var(--text); font-weight:600; }
+  .menu-item .mi-txt small{ font-size:12px; color:var(--text-muted); }
+  .menu-item .mi-arrow{ font-size:20px; color:var(--text-muted); }
+
+  .back-btn{
+    background:none; border:none; color:var(--gold-dim); font-family:var(--font-body);
+    font-size:13.5px; font-weight:600; cursor:pointer; padding:8px 0; margin-top:14px;
+  }
+
+  /* ---------- Repas ---------- */
+  .meal-meta{ font-size:12px; color:var(--text-muted); }
+  .meal-day-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px 16px; margin-bottom:10px;
+  }
+  .meal-day-card .day-name{
+    font-family:var(--font-display); font-size:15.5px; font-weight:600; color:var(--gold);
+    margin-bottom:8px; display:flex; align-items:center; gap:8px;
+  }
+  .meal-day-card .meal-line{
+    display:flex; gap:8px; font-size:13.5px; padding:4px 0; align-items:baseline;
+  }
+  .meal-day-card .meal-line .tag{
+    color:var(--text-muted); font-size:11.5px; width:64px; flex-shrink:0;
+  }
+
+  /* ---------- Fruits ---------- */
+  #season-banner{ display:flex; align-items:center; justify-content:space-between; padding:14px 16px; }
+  #season-banner .cur-season{ font-family:var(--font-display); font-size:16px; font-weight:600; }
+  #season-banner .cur-season span{ color:var(--gold); }
+  .fruit-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .fruit-badge{
+    display:flex; align-items:center; gap:10px; background:var(--surface-2);
+    border-radius:12px; padding:12px 10px; font-size:13px;
+  }
+  .fruit-badge .fic{ font-size:22px; }
+
+  /* ---------- Statistiques ---------- */
+  .stat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+  .stat-box{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px 14px;
+  }
+  .stat-box .sv{ font-family:var(--font-mono); font-size:19px; font-weight:600; }
+  .stat-box .sl{ font-size:11px; color:var(--text-muted); margin-top:4px; }
+  .month-row{ margin-bottom:14px; }
+  .month-row .ml{ font-size:12.5px; color:var(--text-muted); margin-bottom:5px; text-transform:capitalize; }
+  .month-row .mbar{ display:flex; align-items:center; gap:6px; margin-bottom:3px; }
+  .month-row .mbar .lab{ font-size:10.5px; width:16px; flex-shrink:0; color:var(--text-muted); }
+  .month-row .mbar .track{ flex:1; }
+  .month-row .mbar .amt{ font-family:var(--font-mono); font-size:11px; width:78px; text-align:right; flex-shrink:0; }
+
+  /* ---------- Verrouillage & fichiers ---------- */
+  .lock-screen{ z-index:300; background:rgba(5,8,6,0.97); align-items:center; }
+  .lock-screen .modal{ border-radius:20px; animation:fadein .3s ease; }
+  input[type="file"]{
+    width:100%; background:var(--bg-2); border:1px solid var(--line-strong); color:var(--text-muted);
+    border-radius:9px; padding:10px 12px; font-size:12.5px; font-family:var(--font-body);
+  }
+  .danger-zone{
+    border:1px solid rgba(209,102,90,0.35); background:rgba(209,102,90,0.06);
+    border-radius:var(--radius); padding:14px; margin-top:20px;
+  }
+  .danger-zone h3{ margin:0 0 8px; font-size:13px; }
+
+  /* ---------- Lignes éditables (dépenses / revenus / tirelire) ---------- */
+  .ledger-row.editable{ gap:6px; }
+  .ledger-row.editable .name{ max-width:38%; }
+  .ledger-row .row-actions{ display:flex; gap:2px; flex-shrink:0; }
+  .ledger-row .icon-btn{ font-size:14px; padding:3px 5px; }
+
+  /* ---------- Repas : recette + reroll ---------- */
+  .meal-block{ border-bottom:1px dashed var(--line); padding:5px 0; }
+  .meal-block:last-child{ border-bottom:none; }
+  .meal-line{ justify-content:space-between; }
+  .meal-name-btn{
+    background:none; border:none; color:var(--text); font-family:var(--font-body);
+    font-size:13.5px; text-align:left; cursor:pointer; padding:0; flex:1;
+    display:flex; align-items:baseline; gap:6px;
+  }
+  .meal-name-btn .caret{ font-size:10px; color:var(--gold-dim); }
+  .mini-reroll{
+    background:none; border:none; color:var(--text-muted); font-size:13px; cursor:pointer;
+    padding:2px 4px; flex-shrink:0;
+  }
+  .mini-reroll:active{ color:var(--gold); }
+  .recipe-box{
+    font-size:12.5px; color:var(--text-muted); line-height:1.5; background:var(--bg-2);
+    border-radius:8px; padding:9px 11px; margin:6px 0 2px 70px;
+  }
+</style>
+</head>
+<body>
+
+<div id="loading" class="loading-screen">
+  <div class="coin">🪙</div>
+  <div>Ouverture du grand livre…</div>
+</div>
+
+<div id="app" style="display:none;">
+
+  <header class="top">
+    <div class="eyebrow">
+      <span>Mon Portefeuille</span>
+      <span>
+        <button class="gear-btn" id="btn-lock-now" aria-label="Verrouiller" style="display:none;">🔒</button>
+        <button class="gear-btn" id="btn-settings" aria-label="Catégories">⚙</button>
+      </span>
+    </div>
+    <h1 class="brand">Grand <span>livre</span></h1>
+
+    <div class="balance-card">
+      <div class="balance-label">Solde principal</div>
+      <div class="balance-amount" id="bal-principal">0,00 DA</div>
+      <div class="balance-sub">
+        <div class="balance-pill">
+          <div class="lbl">📈 Revenus</div>
+          <div class="val" id="bal-revenus">0 DA</div>
+        </div>
+        <div class="balance-pill">
+          <div class="lbl">📉 Dépenses</div>
+          <div class="val" id="bal-depenses">0 DA</div>
+        </div>
+        <div class="balance-pill">
+          <div class="lbl">🐷 Tirelire</div>
+          <div class="val" id="bal-tirelire">0 DA</div>
+        </div>
+      </div>
+    </div>
+    <div class="signature">✍️ Nassim Fitcha</div>
+  </header>
+
+  <main>
+
+    <!-- ACCUEIL -->
+    <section class="view active" id="view-accueil">
+      <div class="card" id="card-categories">
+        <h3>Dépenses par catégorie</h3>
+        <div id="cat-breakdown"></div>
+      </div>
+      <div class="card">
+        <h3>Dernières opérations</h3>
+        <div id="recent-list"></div>
+      </div>
+    </section>
+
+    <!-- DEPENSE -->
+    <section class="view" id="view-depense">
+      <h2 class="view-title">💸 Nouvelle dépense</h2>
+      <div class="card">
+        <div class="field">
+          <label>Nom de la dépense</label>
+          <input type="text" id="dep-name" placeholder="Ex : Courses Carrefour" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Prix (DA)</label>
+            <input type="text" inputmode="decimal" id="dep-amount" placeholder="0,00" />
+          </div>
+          <div class="field">
+            <label>Date</label>
+            <input type="date" id="dep-date" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Catégorie</label>
+          <select id="dep-category"></select>
+        </div>
+        <div class="field">
+          <label>Note (optionnel)</label>
+          <input type="text" id="dep-note" placeholder="Détails..." />
+        </div>
+        <button class="btn btn-expense" id="dep-submit">+ Enregistrer la dépense</button>
+        <button class="btn-ghost" id="dep-cancel-edit" style="width:100%; margin-top:8px; display:none;">Annuler la modification</button>
+      </div>
+      <div class="card">
+        <h3>Dépenses récentes</h3>
+        <div id="dep-list"></div>
+      </div>
+    </section>
+
+    <!-- REVENU -->
+    <section class="view" id="view-revenu">
+      <h2 class="view-title">💰 Nouveau revenu</h2>
+      <div class="card">
+        <div class="field">
+          <label>Nom du revenu</label>
+          <input type="text" id="rev-name" placeholder="Ex : Salaire, Prime..." />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Montant (DA)</label>
+            <input type="text" inputmode="decimal" id="rev-amount" placeholder="0,00" />
+          </div>
+          <div class="field">
+            <label>Date</label>
+            <input type="date" id="rev-date" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Note (optionnel)</label>
+          <input type="text" id="rev-note" placeholder="Détails..." />
+        </div>
+        <button class="btn btn-income" id="rev-submit">+ Enregistrer le revenu</button>
+        <button class="btn-ghost" id="rev-cancel-edit" style="width:100%; margin-top:8px; display:none;">Annuler la modification</button>
+      </div>
+      <div class="card">
+        <h3>Revenus récents</h3>
+        <div id="rev-list"></div>
+      </div>
+    </section>
+
+    <!-- TIRELIRE -->
+    <section class="view" id="view-tirelire">
+      <h2 class="view-title">🐷 Tirelire</h2>
+      <div class="card">
+        <h3>Solde de la tirelire</h3>
+        <div class="balance-amount" style="font-size:28px;" id="tirelire-amount">0,00 DA</div>
+      </div>
+      <div class="card">
+        <div class="row-between" style="margin-bottom:10px;">
+          <h3 style="margin:0;">Solde initial</h3>
+        </div>
+        <div class="field-row" style="align-items:flex-end;">
+          <div class="field" style="margin-bottom:0;">
+            <label>Montant déjà présent avant de commencer (DA)</label>
+            <input type="text" inputmode="decimal" id="tir-initial" placeholder="0,00" />
+          </div>
+          <button class="btn-ghost" id="tir-initial-save" style="height:44px;">Enregistrer</button>
+        </div>
+        <div class="meal-meta" style="margin-top:8px;">Ce montant ne provient pas de votre solde principal : il n'est donc pas déduit de celui-ci.</div>
+      </div>
+      <div class="card">
+        <div class="seg">
+          <button id="seg-depot" class="active-deposit">Déposer</button>
+          <button id="seg-retrait">Retirer</button>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Montant (DA)</label>
+            <input type="text" inputmode="decimal" id="tir-amount" placeholder="0,00" />
+          </div>
+          <div class="field">
+            <label>Date</label>
+            <input type="date" id="tir-date" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Note (optionnel)</label>
+          <input type="text" id="tir-note" placeholder="Objectif d'épargne..." />
+        </div>
+        <button class="btn btn-gold" id="tir-submit">Valider le dépôt</button>
+        <button class="btn-ghost" id="tir-cancel-edit" style="width:100%; margin-top:8px; display:none;">Annuler la modification</button>
+      </div>
+      <div class="card">
+        <h3>Historique de la tirelire</h3>
+        <div id="tir-list"></div>
+      </div>
+    </section>
+
+    <!-- PLUS (menu) -->
+    <section class="view" id="view-plus">
+      <h2 class="view-title">☰ Plus</h2>
+      <div class="menu-list">
+        <button class="menu-item" data-target="historique"><span class="mi-ic">📜</span><span class="mi-txt"><b>Historique complet</b><small>Toutes les opérations, filtrables et exportables</small></span><span class="mi-arrow">›</span></button>
+        <button class="menu-item" data-target="repas"><span class="mi-ic">🍽️</span><span class="mi-txt"><b>Repas de la semaine</b><small>Programme algérien aléatoire, dimanche à samedi</small></span><span class="mi-arrow">›</span></button>
+        <button class="menu-item" data-target="fruits"><span class="mi-ic">🍉</span><span class="mi-txt"><b>Fruits de saison</b><small>Ce qui est disponible en Algérie selon la saison</small></span><span class="mi-arrow">›</span></button>
+        <button class="menu-item" data-target="stats"><span class="mi-ic">📊</span><span class="mi-txt"><b>Statistiques</b><small>Aperçu chiffré de vos finances</small></span><span class="mi-arrow">›</span></button>
+        <button class="menu-item" id="menu-categories"><span class="mi-ic">🏷️</span><span class="mi-txt"><b>Catégories</b><small>Gérer vos catégories de dépenses</small></span><span class="mi-arrow">›</span></button>
+        <button class="menu-item" id="menu-security"><span class="mi-ic">🔒</span><span class="mi-txt"><b>Sécurité</b><small id="menu-security-sub">Protéger l'app par un mot de passe</small></span><span class="mi-arrow">›</span></button>
+        <button class="menu-item" id="menu-backup"><span class="mi-ic">💾</span><span class="mi-txt"><b>Sauvegarde & restauration</b><small>Exporter ou réimporter toutes vos données</small></span><span class="mi-arrow">›</span></button>
+      </div>
+      <div class="signature" style="text-align:center; margin-top:26px;">✍️ Nassim Fitcha</div>
+    </section>
+
+    <!-- HISTORIQUE -->
+    <section class="view" id="view-historique">
+      <button class="back-btn" data-back>‹ Retour</button>
+      <h2 class="view-title">📜 Historique complet</h2>
+      <div class="chips" id="hist-filters">
+        <button class="chip active" data-f="Tout">Tout</button>
+        <button class="chip" data-f="Revenu">Revenus</button>
+        <button class="chip" data-f="Dépense">Dépenses</button>
+        <button class="chip" data-f="Tirelire">Tirelire</button>
+      </div>
+      <div class="card">
+        <div class="row-between" style="margin-bottom:10px;">
+          <h3 style="margin:0;">Toutes les opérations</h3>
+          <button class="btn-ghost" id="btn-export">⬇ CSV</button>
+          <button class="btn-ghost" id="btn-export-pdf">📄 PDF</button>
+        </div>
+        <div id="hist-list"></div>
+      </div>
+    </section>
+
+    <!-- REPAS DE LA SEMAINE -->
+    <section class="view" id="view-repas">
+      <button class="back-btn" data-back>‹ Retour</button>
+      <h2 class="view-title">🍽️ Repas de la semaine</h2>
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <h3 style="margin-bottom:2px;">Programme dimanche → samedi</h3>
+            <div class="meal-meta" id="meal-generated">Aucun programme généré</div>
+          </div>
+        </div>
+        <button class="btn btn-gold" id="btn-meal-generate" style="margin-top:12px;">🔀 Générer un programme</button>
+        <button class="btn-ghost" id="btn-meal-pdf" style="width:100%; margin-top:8px;">🖨️ Imprimer / PDF</button>
+      </div>
+      <div id="meal-days"></div>
+    </section>
+
+    <!-- FRUITS DE SAISON -->
+    <section class="view" id="view-fruits">
+      <button class="back-btn" data-back>‹ Retour</button>
+      <h2 class="view-title">🍉 Fruits de saison en Algérie</h2>
+      <div class="card" id="season-banner"></div>
+      <div class="chips" id="season-filters">
+        <button class="chip" data-s="Printemps">🌸 Printemps</button>
+        <button class="chip" data-s="Été">☀️ Été</button>
+        <button class="chip" data-s="Automne">🍂 Automne</button>
+        <button class="chip" data-s="Hiver">❄️ Hiver</button>
+      </div>
+      <div class="card">
+        <h3 id="fruit-season-title">Fruits</h3>
+        <div class="fruit-grid" id="fruit-grid"></div>
+      </div>
+    </section>
+
+    <!-- STATISTIQUES -->
+    <section class="view" id="view-stats">
+      <button class="back-btn" data-back>‹ Retour</button>
+      <h2 class="view-title">📊 Statistiques</h2>
+      <button class="btn-ghost" id="btn-stats-pdf" style="width:100%; margin-bottom:14px;">📄 Exporter en PDF</button>
+      <div class="stat-grid" id="stat-grid"></div>
+      <div class="card">
+        <h3>Meilleure catégorie de dépense</h3>
+        <div id="stat-top-cat"></div>
+      </div>
+      <div class="card">
+        <h3>Plus grosse dépense enregistrée</h3>
+        <div id="stat-biggest"></div>
+      </div>
+      <div class="card">
+        <h3>Répartition par mois</h3>
+        <div id="stat-months"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottom">
+    <button class="nav-btn active" data-view="accueil"><span class="ic">🏠</span>Accueil</button>
+    <button class="nav-btn" data-view="depense"><span class="ic">💸</span>Dépense</button>
+    <button class="nav-btn" data-view="revenu"><span class="ic">💰</span>Revenu</button>
+    <button class="nav-btn" data-view="tirelire"><span class="ic">🐷</span>Tirelire</button>
+    <button class="nav-btn" data-view="plus"><span class="ic">☰</span>Plus</button>
+  </nav>
+
+</div>
+
+<!-- Modal Catégories -->
+<div class="modal-overlay" id="modal-cat">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2 class="view-title" style="margin-top:0;">🏷️ Catégories</h2>
+    <div class="field-row">
+      <div class="field" style="flex:2;">
+        <label>Nouvelle catégorie</label>
+        <input type="text" id="newcat-name" placeholder="Ex : Éducation" />
+      </div>
+      <div class="field">
+        <label>Couleur</label>
+        <input type="color" id="newcat-color" value="#4f8ff7" style="padding:3px; height:42px;" />
+      </div>
+    </div>
+    <button class="btn btn-gold" id="newcat-submit" style="margin-bottom:18px;">+ Ajouter la catégorie</button>
+    <div id="cat-manage-list"></div>
+    <button class="btn-ghost" style="width:100%; margin-top:14px;" id="modal-close">Fermer</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Écran de verrouillage -->
+<div class="modal-overlay lock-screen" id="lock-screen" style="display:none;">
+  <div class="modal" style="text-align:center;">
+    <div class="modal-handle"></div>
+    <div style="font-size:34px; margin-bottom:6px;">🔒</div>
+    <h2 class="view-title" style="margin-top:0;">Application verrouillée</h2>
+    <div class="field" style="text-align:left;">
+      <label>Mot de passe</label>
+      <input type="password" id="lock-password" placeholder="••••••••" autocomplete="off" />
+    </div>
+    <div id="lock-error" class="empty" style="display:none; color:var(--red); padding:4px 0 8px;"></div>
+    <button class="btn btn-gold" id="lock-submit">Déverrouiller</button>
+  </div>
+</div>
+
+<!-- Modal Sécurité -->
+<div class="modal-overlay" id="modal-security">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2 class="view-title" style="margin-top:0;">🔒 Sécurité</h2>
+
+    <div id="sec-status" class="meal-meta" style="margin-bottom:14px;"></div>
+
+    <!-- Activer (aucun mot de passe actif) -->
+    <div id="sec-enable-block">
+      <div class="field">
+        <label>Nouveau mot de passe</label>
+        <input type="password" id="sec-new1" placeholder="••••••••" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label>Confirmer le mot de passe</label>
+        <input type="password" id="sec-new2" placeholder="••••••••" autocomplete="off" />
+      </div>
+      <button class="btn btn-gold" id="sec-enable-btn">Activer le verrouillage</button>
+    </div>
+
+    <!-- Modifier / désactiver (mot de passe déjà actif) -->
+    <div id="sec-manage-block" style="display:none;">
+      <div class="field">
+        <label>Mot de passe actuel</label>
+        <input type="password" id="sec-current" placeholder="••••••••" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label>Nouveau mot de passe (laisser vide pour ne pas changer)</label>
+        <input type="password" id="sec-change1" placeholder="••••••••" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label>Confirmer le nouveau mot de passe</label>
+        <input type="password" id="sec-change2" placeholder="••••••••" autocomplete="off" />
+      </div>
+      <button class="btn btn-gold" id="sec-change-btn" style="margin-bottom:10px;">Changer le mot de passe</button>
+      <button class="btn btn-expense" id="sec-disable-btn">Désactiver le verrouillage</button>
+    </div>
+
+    <div id="sec-error" class="empty" style="display:none; color:var(--red); padding-top:8px;"></div>
+
+    <div class="danger-zone">
+      <h3 style="color:var(--red);">⚠ Zone dangereuse</h3>
+      <div class="meal-meta" style="margin-bottom:10px;">Supprime définitivement vos <b>revenus, dépenses et données de tirelire</b> (y compris le solde initial). Vos catégories, votre programme de repas et votre mot de passe restent inchangés. Cette action est irréversible.</div>
+      <div class="field" id="reset-password-field" style="display:none;">
+        <label>Mot de passe actuel (requis)</label>
+        <input type="password" id="reset-password" placeholder="••••••••" autocomplete="off" />
+      </div>
+      <button class="btn btn-expense" id="reset-all-btn">🗑 Réinitialiser revenus, dépenses et tirelire</button>
+      <div id="reset-error" class="empty" style="display:none; color:var(--red); padding-top:8px;"></div>
+    </div>
+
+    <button class="btn-ghost" style="width:100%; margin-top:14px;" id="sec-close">Fermer</button>
+  </div>
+</div>
+
+<!-- Modal Sauvegarde -->
+<div class="modal-overlay" id="modal-backup">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2 class="view-title" style="margin-top:0;">💾 Sauvegarde & restauration</h2>
+
+    <h3 style="margin-top:0;">Exporter</h3>
+    <div class="meal-meta" style="margin-bottom:10px;">Télécharge un fichier contenant toutes vos données (revenus, dépenses, catégories, tirelire, programme de repas).</div>
+    <button class="btn btn-gold" id="backup-export-btn" style="margin-bottom:22px;">⬇ Exporter mes données</button>
+
+    <h3>Restaurer</h3>
+    <div class="meal-meta" style="margin-bottom:10px;">Choisissez un fichier de sauvegarde exporté précédemment. <b>Cela remplacera toutes vos données actuelles.</b></div>
+    <div class="field">
+      <input type="file" id="backup-file-input" accept="application/json,.json" />
+    </div>
+    <button class="btn btn-expense" id="backup-restore-btn">⬆ Restaurer à partir du fichier</button>
+
+    <div id="backup-msg" class="empty" style="display:none; padding-top:10px;"></div>
+    <button class="btn-ghost" style="width:100%; margin-top:14px;" id="backup-close">Fermer</button>
+  </div>
+</div>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  const STORAGE_KEY = "wallet_data_v1";
+  const DEFAULT_CATEGORIES = [
+    {id:"alimentation", name:"Alimentation", color:"#5cb787"},
+    {id:"transport", name:"Transport", color:"#4f8ff7"},
+    {id:"logement", name:"Logement", color:"#d4af6a"},
+    {id:"loisirs", name:"Loisirs", color:"#e08fb0"},
+    {id:"sante", name:"Santé", color:"#d1665a"},
+    {id:"autres", name:"Autres", color:"#9b8fd4"},
+  ];
+
+  let state = { categories: [], transactions: [], tirelire: [], tirelireInitial: 0, mealPlan: null, security: { enabled:false, hash:"" } };
+  let tirMode = "depot";
+  let depEditId = null;
+  let revEditId = null;
+  let tirEditId = null;
+  let histFilter = "Tout";
+  let currentFruitSeason = null;
+  let navHistory = "accueil"; // écran d'où l'on vient quand on ouvre une sous-vue depuis "Plus"
+
+  // ---------------- Bibliothèque de repas algériens ----------------
+  const MEALS = {
+    soupes: [
+      "Chorba Frik", "Chorba Beida", "Harira", "Hmiss", "Zaalouk",
+      "Salade Mechouia", "Loubia (soupe de haricots blancs)", "Chorba aux vermicelles",
+      "Salade Djazairia", "Bourek aux feuilles de brick", "Chorba Adasse (lentilles)",
+      "Salade cuite aux poivrons", "Batata Mchermla", "Zviti", "Soupe El Djari"
+    ],
+    plats: [
+      "Chakhchoukha", "Rechta au poulet", "Trida", "Tlitli", "Dolma (feuilles de vigne farcies)",
+      "Chtitha Djej (poulet en sauce épicée)", "Kefta aux petits pois", "Djej Emshemel (poulet, olives et citron confit)",
+      "M'hadjeb", "Mtewem", "Berkoukes", "Lham Lahlou (viande sucrée aux pruneaux)",
+      "Tajine Zitoune (poulet aux olives)", "Mderbel (aubergines farcies)", "Kabab Hindi",
+      "Karantika", "Doubara", "Rougag", "Batata Mfarkaa", "Hamis Toum (poulet à l'ail)",
+      "Chtitha Lahm (viande en sauce)", "Coucous Bidaoui", "Boureck viande hachée",
+      "Poulet aux abricots secs", "Ojja aux merguez"
+    ],
+    couscous: [
+      "Couscous au poulet", "Couscous à l'agneau", "Couscous aux sept légumes",
+      "Couscous Bidaoui au tfaya", "Couscous à la viande hachée et raisins secs"
+    ],
+    desserts: [
+      "Baghrir", "Msemen au miel", "Kalb Ellouz", "Zlabia", "Griwech", "Makroudh",
+      "Samsa", "Tamina", "Cornes de gazelle (Kaab Ghazal)", "El Ghraiba",
+      "Mhalbi", "Basboussa", "Qalb El Louz aux amandes", "Dziriate", "Halwat Tabaa"
+    ]
+  };
+  const DAYS_ORDER = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+
+  // ---------------- Recettes courtes pour chaque plat ----------------
+  const RECIPES = {
+    "Chorba Frik": "Faire revenir viande et oignons, ajouter tomate, coriandre et menthe. Couvrir d'eau, laisser mijoter puis ajouter le frik (blé vert concassé) 15 min avant la fin. Servir avec un filet de citron.",
+    "Chorba Beida": "Cuire la viande avec oignon, cannelle et safran dans l'eau. Ajouter des vermicelles et lier avec un œuf battu et du jus de citron en fin de cuisson.",
+    "Harira": "Faire revenir viande, oignons, tomates et céleri. Ajouter pois chiches, lentilles, eau et épices (safran, cannelle, coriandre). Lier avec un mélange farine-eau (tedouira) en fin de cuisson.",
+    "Hmiss": "Griller poivrons et tomates, peler puis couper en morceaux. Faire revenir à l'huile d'olive avec ail et carvi jusqu'à réduction. Servir froid ou tiède avec du pain.",
+    "Zaalouk": "Cuire aubergines et tomates avec ail, cumin et paprika jusqu'à obtenir une texture fondante. Écraser grossièrement à la fourchette et arroser d'huile d'olive.",
+    "Salade Mechouia": "Griller poivrons, tomates et piments jusqu'à noircir la peau, peler puis hacher finement. Assaisonner d'huile d'olive, ail et cumin.",
+    "Loubia (soupe de haricots blancs)": "Faire revenir oignon et viande, ajouter tomate concentrée et haricots blancs trempés. Couvrir d'eau et laisser mijoter jusqu'à tendreté.",
+    "Chorba aux vermicelles": "Préparer un bouillon de viande parfumé au céleri et à la menthe, ajouter sauce tomate puis vermicelles en fin de cuisson.",
+    "Salade Djazairia": "Mélanger tomates, concombre, oignon et poivron en petits dés. Assaisonner d'huile d'olive, vinaigre et origan.",
+    "Bourek aux feuilles de brick": "Garnir des feuilles de brick de viande hachée épicée, persil et œuf, rouler en cigares et frire jusqu'à doré.",
+    "Chorba Adasse (lentilles)": "Cuire des lentilles avec oignon, tomate et cumin dans un bouillon de viande jusqu'à ce qu'elles fondent légèrement. Terminer avec de la coriandre fraîche.",
+    "Salade cuite aux poivrons": "Faire revenir poivrons et tomates coupés en lanières avec ail et carvi jusqu'à tendreté complète.",
+    "Batata Mchermla": "Cuire des pommes de terre puis les napper d'une sauce tomate relevée au paprika, cumin et ail, mijotée à l'huile d'olive.",
+    "Zviti": "Faire revenir oignons et poivrons, ajouter sauce tomate épicée et laisser réduire ; se sert souvent avec des œufs pochés dedans.",
+    "Soupe El Djari": "Bouillon léger à la viande, orge ou blé concassé, oignons et épices douces, mijoté longuement jusqu'à texture onctueuse.",
+    "Chakhchoukha": "Cuire des galettes de semoule (rougag) puis les émietter. Napper d'une sauce riche à la viande, pois chiches et épices (ras el hanout).",
+    "Rechta au poulet": "Cuire des pâtes fraîches fines à la vapeur. Servir avec un poulet mijoté aux courgettes, pois chiches et cannelle.",
+    "Trida": "Cuire des morceaux de pâte fine à la vapeur puis les napper d'un ragoût de poulet ou d'agneau parfumé au safran.",
+    "Tlitli": "Petites pâtes en losange cuites à la vapeur, servies avec une sauce à la viande, pois chiches et épices douces.",
+    "Dolma (feuilles de vigne farcies)": "Farcir des feuilles de vigne (ou légumes) de riz, viande hachée et herbes, puis mijoter doucement dans un bouillon tomaté.",
+    "Chtitha Djej (poulet en sauce épicée)": "Faire revenir le poulet avec ail, paprika et piment, mijoter dans une sauce tomate relevée jusqu'à tendreté.",
+    "Kefta aux petits pois": "Façonner des boulettes de viande hachée épicée, les dorer puis mijoter avec petits pois dans une sauce tomate.",
+    "Djej Emshemel (poulet, olives et citron confit)": "Mijoter le poulet avec oignons, safran et gingembre, ajouter olives et citron confit en fin de cuisson.",
+    "M'hadjeb": "Étaler une pâte de semoule très finement, garnir d'une farce tomate-oignon épicée, replier en carré et cuire à la poêle.",
+    "Mtewem": "Mijoter de la viande avec beaucoup d'ail, poivre et épices douces dans une sauce brune parfumée, sans tomate.",
+    "Berkoukes": "Cuire de grosses billes de semoule à la vapeur, puis mijoter avec pois chiches, courge et viande dans un bouillon épicé.",
+    "Lham Lahlou (viande sucrée aux pruneaux)": "Mijoter de la viande avec cannelle, sucre et eau de fleur d'oranger, ajouter pruneaux et amandes en fin de cuisson.",
+    "Tajine Zitoune (poulet aux olives)": "Mijoter le poulet avec oignons, safran et citron, ajouter des olives vertes et laisser réduire la sauce.",
+    "Mderbel (aubergines farcies)": "Farcir des aubergines évidées de viande hachée épicée, puis mijoter dans une sauce tomate jusqu'à fondant.",
+    "Kabab Hindi": "Mijoter des boulettes de viande épicée dans une sauce tomate relevée au piment et au cumin.",
+    "Karantika": "Cuire une pâte de farine de pois chiches, œuf et huile au four jusqu'à obtenir une texture ferme façon flan salé, servir chaud avec cumin.",
+    "Doubara": "Mijoter des pois chiches avec cumin, harissa et huile d'olive dans un bouillon épicé, servir avec du pain.",
+    "Rougag": "Cuire de fines galettes de semoule à la poêle, à servir avec une sauce ou en base de chakhchoukha.",
+    "Batata Mfarkaa": "Faire revenir des pommes de terre écrasées grossièrement avec ail, cumin et coriandre jusqu'à légèrement dorées.",
+    "Hamis Toum (poulet à l'ail)": "Faire dorer le poulet puis mijoter avec une grande quantité d'ail écrasé, coriandre et un filet de vinaigre.",
+    "Chtitha Lahm (viande en sauce)": "Mijoter des morceaux de viande avec ail, paprika et piment dans une sauce tomate relevée jusqu'à tendreté.",
+    "Coucous Bidaoui": "Cuire la semoule à la vapeur en plusieurs passages, servir avec un ragoût de viande, oignons caramélisés et raisins secs.",
+    "Boureck viande hachée": "Garnir des feuilles de brick de viande hachée épicée et oignons, rouler et frire jusqu'à doré et croustillant.",
+    "Poulet aux abricots secs": "Mijoter le poulet avec oignons, cannelle et safran, ajouter des abricots secs réhydratés en fin de cuisson.",
+    "Ojja aux merguez": "Faire revenir merguez, poivrons et tomates, casser des œufs par-dessus en fin de cuisson et laisser juste prendre.",
+    "Couscous au poulet": "Cuire la semoule à la vapeur, servir avec un bouillon de poulet, légumes (courgette, carotte, navet) et pois chiches.",
+    "Couscous à l'agneau": "Cuire la semoule à la vapeur, servir avec un ragoût d'agneau mijoté longuement avec légumes et épices douces.",
+    "Couscous aux sept légumes": "Cuire la semoule à la vapeur, accompagner d'un bouillon riche en sept légumes différents et pois chiches.",
+    "Couscous Bidaoui au tfaya": "Cuire la semoule à la vapeur, napper d'oignons caramélisés au miel et raisins secs (tfaya) et de viande mijotée.",
+    "Couscous à la viande hachée et raisins secs": "Cuire la semoule à la vapeur, servir avec de la viande hachée épicée mijotée et des raisins secs gonflés.",
+    "Baghrir": "Préparer une pâte liquide à base de semoule fine et levure, cuire d'un seul côté sur une poêle chaude jusqu'à apparition de mille trous. Servir avec beurre fondu et miel.",
+    "Msemen au miel": "Étaler une pâte souple en carré fin, plier plusieurs fois pour créer des feuillets, cuire à la poêle puis arroser de beurre et miel chauds.",
+    "Kalb Ellouz": "Cuire une pâte de semoule fourrée d'une pâte d'amandes au four, puis imbiber généreusement de sirop de sucre parfumé à la fleur d'oranger.",
+    "Zlabia": "Préparer une pâte fermentée liquide, la faire frire en spirales dans l'huile chaude puis tremper immédiatement dans un sirop de sucre safrané.",
+    "Griwech": "Étaler une pâte parfumée à l'anis, découper en losanges tressés, frire puis enrober de miel chaud et de graines de sésame.",
+    "Makroudh": "Farcir un boudin de semoule d'une pâte de dattes, découper en losanges, frire ou cuire au four puis tremper dans du miel.",
+    "Samsa": "Farcir des triangles de pâte fine d'un mélange d'amandes broyées et de cannelle, frire puis tremper dans un sirop de miel.",
+    "Tamina": "Torréfier de la semoule dans du beurre jusqu'à odeur de noisette, puis incorporer du miel chaud jusqu'à obtenir une pâte lisse.",
+    "Cornes de gazelle (Kaab Ghazal)": "Farcir une pâte fine d'une pâte d'amandes à la fleur d'oranger, façonner en croissants et cuire au four jusqu'à peine dorés.",
+    "El Ghraiba": "Mélanger beurre, sucre glace et semoule fine jusqu'à obtenir une pâte sablée, façonner en petits ronds et cuire doucement au four.",
+    "Mhalbi": "Cuire du lait avec de la maïzena et du sucre jusqu'à épaississement, parfumer à la fleur d'oranger et laisser refroidir. Décorer d'amandes et de cannelle.",
+    "Basboussa": "Mélanger semoule, yaourt, sucre et beurre fondu, cuire au four puis imbiber généreusement d'un sirop de sucre encore chaud.",
+    "Qalb El Louz aux amandes": "Superposer deux couches de semoule autour d'une farce d'amandes, cuire au four en quadrillant le dessus, puis imbiber de sirop chaud.",
+    "Dziriate": "Façonner une pâte sablée aux amandes en petits croissants ou ronds, cuire au four puis rouler dans le sucre glace.",
+    "Halwat Tabaa": "Cuire un mélange d'amidon, de beurre et de sucre en remuant sans cesse jusqu'à obtenir une pâte élastique, mouler à l'aide d'un moule décoratif."
+  };
+
+  // ---------------- Fruits disponibles en Algérie, par saison ----------------
+  const FRUITS = {
+    "Printemps": [
+      {name:"Fraises", ic:"🍓"}, {name:"Nèfles", ic:"🟠"}, {name:"Abricots (début)", ic:"🍑"},
+      {name:"Cerises (fin de saison)", ic:"🍒"}, {name:"Oranges (fin de saison)", ic:"🍊"},
+      {name:"Citrons", ic:"🍋"}, {name:"Pommes (restant de l'hiver)", ic:"🍎"}
+    ],
+    "Été": [
+      {name:"Pastèque", ic:"🍉"}, {name:"Melon", ic:"🍈"}, {name:"Pêches", ic:"🍑"},
+      {name:"Nectarines", ic:"🍑"}, {name:"Abricots", ic:"🍑"}, {name:"Prunes", ic:"🟣"},
+      {name:"Figues (fin d'été)", ic:"🟢"}, {name:"Raisin (fin d'été)", ic:"🍇"},
+      {name:"Figues de Barbarie", ic:"🌵"}
+    ],
+    "Automne": [
+      {name:"Figues", ic:"🟢"}, {name:"Raisin", ic:"🍇"}, {name:"Grenades", ic:"🔴"},
+      {name:"Coings", ic:"🟡"}, {name:"Poires", ic:"🍐"}, {name:"Dattes (Deglet Nour, récolte)", ic:"🌴"},
+      {name:"Pommes", ic:"🍎"}
+    ],
+    "Hiver": [
+      {name:"Oranges", ic:"🍊"}, {name:"Mandarines / Clémentines", ic:"🍊"}, {name:"Citrons", ic:"🍋"},
+      {name:"Pamplemousses", ic:"🟡"}, {name:"Dattes (stock)", ic:"🌴"}, {name:"Kiwis", ic:"🥝"},
+      {name:"Bananes (importées)", ic:"🍌"}
+    ]
+  };
+  function currentSeason(){
+    const m = new Date().getMonth() + 1;
+    if(m===12 || m<=2) return "Hiver";
+    if(m>=3 && m<=5) return "Printemps";
+    if(m>=6 && m<=8) return "Été";
+    return "Automne";
+  }
+
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function todayStr(){ return new Date().toISOString().slice(0,10); }
+  function fmtMoney(v){
+    v = Number(v) || 0;
+    const s = v.toLocaleString("fr-FR", {minimumFractionDigits:2, maximumFractionDigits:2});
+    return s + " DA";
+  }
+  function fmtDate(d){
+    try{
+      const dt = new Date(d + "T00:00:00");
+      return dt.toLocaleDateString("fr-FR", {day:"2-digit", month:"short", year:"numeric"});
+    }catch(e){ return d; }
+  }
+  function showToast(msg){
+    const t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(()=> t.classList.remove("show"), 2200);
+  }
+
+  // ---------------- Persistence ----------------
+  // Utilise window.storage quand disponible (aperçu Claude), sinon localStorage
+  // du navigateur (fichier ouvert directement / app installée sur l'écran d'accueil).
+  const hasClaudeStorage = !!(window.storage && typeof window.storage.get === "function");
+
+  async function loadState(){
+    try{
+      let raw = null;
+      if(hasClaudeStorage){
+        const res = await window.storage.get(STORAGE_KEY, false);
+        raw = res && res.value ? res.value : null;
+      } else {
+        raw = window.localStorage.getItem(STORAGE_KEY);
+      }
+      if(raw){
+        const parsed = JSON.parse(raw);
+        state.categories = parsed.categories && parsed.categories.length ? parsed.categories : DEFAULT_CATEGORIES.slice();
+        state.transactions = parsed.transactions || [];
+        state.tirelire = parsed.tirelire || [];
+        state.tirelireInitial = Number(parsed.tirelireInitial) || 0;
+        state.mealPlan = parsed.mealPlan || null;
+        state.security = parsed.security && typeof parsed.security === "object"
+          ? { enabled: !!parsed.security.enabled, hash: parsed.security.hash || "" }
+          : { enabled:false, hash:"" };
+      } else {
+        state.categories = DEFAULT_CATEGORIES.slice();
+      }
+    }catch(e){
+      state.categories = DEFAULT_CATEGORIES.slice();
+    }
+  }
+
+  let saveTimer = null;
+  function saveState(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(async ()=>{
+      const payload = JSON.stringify(state);
+      try{
+        if(hasClaudeStorage){
+          await window.storage.set(STORAGE_KEY, payload, false);
+        } else {
+          window.localStorage.setItem(STORAGE_KEY, payload);
+        }
+      }catch(e){
+        showToast("⚠ Erreur de sauvegarde");
+      }
+    }, 150);
+  }
+
+  // ---------------- Sécurité (verrouillage par mot de passe) ----------------
+  // Remarque : verrouillage simple côté client, pour éviter un accès occasionnel/rapide
+  // à l'application. Les données restent stockées localement sur l'appareil.
+  async function hashText(str){
+    if(window.crypto && window.crypto.subtle && window.isSecureContext){
+      try{
+        const enc = new TextEncoder().encode("wallet::" + str);
+        const buf = await window.crypto.subtle.digest("SHA-256", enc);
+        return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+      }catch(e){ /* repli ci-dessous */ }
+    }
+    // Repli simple si crypto.subtle est indisponible (contexte non sécurisé, ex: fichier local)
+    let h = 5381;
+    const s = "wallet::" + str;
+    for(let i=0;i<s.length;i++){ h = ((h*33) ^ s.charCodeAt(i)) >>> 0; }
+    return "fb" + h.toString(16);
+  }
+
+  function showLockScreen(){
+    $("#lock-password").value = "";
+    $("#lock-error").style.display = "none";
+    $("#lock-screen").style.display = "flex";
+    $("#app").style.display = "none";
+    setTimeout(()=> $("#lock-password").focus(), 100);
+  }
+  function hideLockScreen(){
+    $("#lock-screen").style.display = "none";
+    $("#app").style.display = "flex";
+  }
+
+  async function tryUnlock(){
+    const pwd = $("#lock-password").value;
+    const h = await hashText(pwd);
+    if(h === state.security.hash){
+      hideLockScreen();
+      renderAll();
+    } else {
+      const err = $("#lock-error");
+      err.textContent = "Mot de passe incorrect.";
+      err.style.display = "block";
+    }
+  }
+
+  function refreshSecurityUI(){
+    $("#btn-lock-now").style.display = state.security.enabled ? "inline-block" : "none";
+    $("#menu-security-sub").textContent = state.security.enabled
+      ? "Verrouillage activé"
+      : "Protéger l'app par un mot de passe";
+    $("#sec-status").textContent = state.security.enabled
+      ? "🔒 Le verrouillage par mot de passe est actif."
+      : "🔓 Aucun mot de passe n'est actif pour le moment.";
+    $("#sec-enable-block").style.display = state.security.enabled ? "none" : "block";
+    $("#sec-manage-block").style.display = state.security.enabled ? "block" : "none";
+    $("#sec-error").style.display = "none";
+    $("#reset-password-field").style.display = state.security.enabled ? "block" : "none";
+    $("#reset-error").style.display = "none";
+    $("#reset-password").value = "";
+  }
+
+  // ---------------- Sauvegarde / restauration ----------------
+  function exportBackup(){
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      app: "Mon Portefeuille — Nassim Fitcha",
+      categories: state.categories,
+      transactions: state.transactions,
+      tirelire: state.tirelire,
+      tirelireInitial: state.tirelireInitial,
+      mealPlan: state.mealPlan
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "sauvegarde_portefeuille_" + todayStr() + ".json";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("Sauvegarde téléchargée");
+  }
+
+  function restoreBackup(file){
+    const msg = $("#backup-msg");
+    msg.style.display = "none";
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      try{
+        const data = JSON.parse(reader.result);
+        if(!data || typeof data !== "object" || !Array.isArray(data.transactions)){
+          throw new Error("format");
+        }
+        if(!confirm("Cette action va remplacer toutes vos données actuelles par celles du fichier. Continuer ?")) return;
+        state.categories = Array.isArray(data.categories) && data.categories.length ? data.categories : DEFAULT_CATEGORIES.slice();
+        state.transactions = Array.isArray(data.transactions) ? data.transactions : [];
+        state.tirelire = Array.isArray(data.tirelire) ? data.tirelire : [];
+        state.tirelireInitial = Number(data.tirelireInitial) || 0;
+        state.mealPlan = data.mealPlan || null;
+        // Le mot de passe de cet appareil n'est jamais écrasé par une restauration.
+        saveState();
+        renderAll();
+        msg.style.color = "var(--green)";
+        msg.textContent = "✅ Données restaurées avec succès.";
+        msg.style.display = "block";
+        showToast("Données restaurées");
+      }catch(e){
+        msg.style.color = "var(--red)";
+        msg.textContent = "⚠ Fichier invalide. Merci de choisir un fichier de sauvegarde exporté depuis l'app.";
+        msg.style.display = "block";
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // ---------------- Réinitialisation (revenus, dépenses, tirelire) ----------------
+  function resetFinances(){
+    state.transactions = [];
+    state.tirelire = [];
+    state.tirelireInitial = 0;
+    // Catégories, programme de repas et mot de passe ne sont pas touchés.
+    saveState();
+    renderAll();
+  }
+
+  // ---------------- Calculs ----------------
+  function sumTransactions(type){
+    return state.transactions.filter(t=>t.type===type).reduce((a,t)=>a+t.amount,0);
+  }
+  function tirelireMovements(){
+    const depots = state.tirelire.filter(t=>t.type==="depot").reduce((a,t)=>a+t.amount,0);
+    const retraits = state.tirelire.filter(t=>t.type==="retrait").reduce((a,t)=>a+t.amount,0);
+    return depots - retraits;
+  }
+  function tirelireBalance(){
+    return (Number(state.tirelireInitial) || 0) + tirelireMovements();
+  }
+  function soldePrincipal(){
+    // Le solde initial de la tirelire est un point de départ déclaré : il ne provient pas
+    // du solde principal et n'est donc pas déduit. Seuls les dépôts/retraits le sont.
+    return sumTransactions("revenu") - sumTransactions("depense") - tirelireMovements();
+  }
+  function catById(id){ return state.categories.find(c=>c.id===id); }
+
+  function combinedHistory(){
+    const rows = [];
+    state.transactions.forEach(t=>{
+      rows.push({
+        date:t.date,
+        label: t.type==="revenu" ? "Revenu" : "Dépense",
+        cat: t.type==="depense" ? (catById(t.category)?.name || "Sans catégorie") : "—",
+        color: t.type==="depense" ? (catById(t.category)?.color || "#8a9a8d") : (t.type==="revenu" ? "#5cb787" : "#8a9a8d"),
+        name: t.name,
+        signed: t.type==="revenu" ? t.amount : -t.amount,
+        note: t.note, id:t.id, kind:"tx", rawType:t.type
+      });
+    });
+    state.tirelire.forEach(t=>{
+      rows.push({
+        date:t.date,
+        label: t.type==="depot" ? "Tirelire (dépôt)" : "Tirelire (retrait)",
+        cat:"Tirelire", color:"#d4af6a",
+        name: t.note || (t.type==="depot" ? "Dépôt tirelire" : "Retrait tirelire"),
+        signed: t.type==="depot" ? -t.amount : t.amount,
+        note:t.note, id:t.id, kind:"tir", rawType:t.type
+      });
+    });
+    rows.sort((a,b)=> b.date.localeCompare(a.date) || 0);
+    return rows;
+  }
+
+  // ---------------- Rendu ----------------
+  function renderBalances(){
+    const solde = soldePrincipal();
+    $("#bal-principal").textContent = fmtMoney(solde);
+    $("#bal-principal").style.color = solde < 0 ? "var(--red)" : "var(--text)";
+    $("#bal-revenus").textContent = fmtMoney(sumTransactions("revenu"));
+    $("#bal-depenses").textContent = fmtMoney(sumTransactions("depense"));
+    $("#bal-tirelire").textContent = fmtMoney(tirelireBalance());
+    $("#tirelire-amount").textContent = fmtMoney(tirelireBalance());
+  }
+
+  function renderCategoryBreakdown(){
+    const box = $("#cat-breakdown");
+    box.innerHTML = "";
+    const byCat = {};
+    state.transactions.filter(t=>t.type==="depense").forEach(t=>{
+      byCat[t.category] = (byCat[t.category]||0) + t.amount;
+    });
+    const entries = Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+    if(!entries.length){
+      box.innerHTML = '<div class="empty">Aucune dépense enregistrée pour le moment.</div>';
+      return;
+    }
+    const total = entries.reduce((a,[,v])=>a+v,0) || 1;
+    entries.forEach(([catId, amount])=>{
+      const cat = catById(catId) || {name:"Sans catégorie", color:"#8a9a8d"};
+      const pct = Math.max(3, Math.round((amount/total)*100));
+      const row = document.createElement("div");
+      row.className = "cat-row";
+      row.innerHTML = `
+        <div class="top">
+          <span class="name"><span class="dot" style="background:${cat.color}"></span>${cat.name}</span>
+          <span class="amt">${fmtMoney(amount)}</span>
+        </div>
+        <div class="track"><div class="fill-bar" style="width:${pct}%; background:${cat.color};"></div></div>
+      `;
+      box.appendChild(row);
+    });
+  }
+
+  function txIcon(row){
+    if(row.kind==="tir") return row.rawType==="depot" ? "🐷" : "💵";
+    return row.rawType==="revenu" ? "📈" : "📉";
+  }
+
+  function renderRecent(){
+    const box = $("#recent-list");
+    const rows = combinedHistory().slice(0,6);
+    box.innerHTML = "";
+    if(!rows.length){ box.innerHTML = '<div class="empty">Aucune opération pour le moment.</div>'; return; }
+    rows.forEach(r=>{
+      box.appendChild(txRowEl(r));
+    });
+  }
+
+  function txRowEl(r){
+    const el = document.createElement("div");
+    el.className = "tx-item";
+    const posClass = r.signed >= 0 ? "pos" : "neg";
+    const sign = r.signed >= 0 ? "+" : "";
+    el.innerHTML = `
+      <div class="tx-icon" style="background:${r.color}22;">${txIcon(r)}</div>
+      <div class="tx-mid">
+        <div class="tx-name">${escapeHtml(r.name)}</div>
+        <div class="tx-meta">${r.label} · ${fmtDate(r.date)}</div>
+      </div>
+      <div class="tx-amt ${posClass}">${sign}${fmtMoney(r.signed)}</div>
+    `;
+    return el;
+  }
+
+  function escapeHtml(s){
+    const d = document.createElement("div");
+    d.textContent = s == null ? "" : s;
+    return d.innerHTML;
+  }
+
+  function ledgerRow(name, amount, positive){
+    const el = document.createElement("div");
+    el.className = "ledger-row";
+    el.innerHTML = `<span class="name">${escapeHtml(name)}</span><span class="fill"></span><span class="amt ${positive?'pos':'neg'}">${positive?'+':'-'}${fmtMoney(Math.abs(amount))}</span>`;
+    return el;
+  }
+
+  function editableLedgerRow(id, kind, name, amount, positive){
+    const el = document.createElement("div");
+    el.className = "ledger-row editable";
+    el.innerHTML = `
+      <span class="name">${escapeHtml(name)}</span>
+      <span class="fill"></span>
+      <span class="amt ${positive?'pos':'neg'}">${positive?'+':'-'}${fmtMoney(Math.abs(amount))}</span>
+      <span class="row-actions">
+        <button class="icon-btn edit-btn" data-kind="${kind}" data-id="${id}" title="Modifier">✏️</button>
+        <button class="icon-btn del-btn" data-kind="${kind}" data-id="${id}" title="Supprimer">🗑</button>
+      </span>`;
+    return el;
+  }
+
+  function renderCategorySelect(){
+    const sel = $("#dep-category");
+    const current = sel.value;
+    sel.innerHTML = state.categories.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
+    if(current && state.categories.some(c=>c.id===current)) sel.value = current;
+  }
+
+  function renderDepList(){
+    const box = $("#dep-list");
+    const rows = state.transactions.filter(t=>t.type==="depense").sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+    box.innerHTML = "";
+    if(!rows.length){ box.innerHTML = '<div class="empty">Aucune dépense enregistrée.</div>'; return; }
+    rows.forEach(t=> box.appendChild(editableLedgerRow(t.id, "depense", t.name, t.amount, false)));
+  }
+  function renderRevList(){
+    const box = $("#rev-list");
+    const rows = state.transactions.filter(t=>t.type==="revenu").sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+    box.innerHTML = "";
+    if(!rows.length){ box.innerHTML = '<div class="empty">Aucun revenu enregistré.</div>'; return; }
+    rows.forEach(t=> box.appendChild(editableLedgerRow(t.id, "revenu", t.name, t.amount, true)));
+  }
+  function renderTirList(){
+    const initialInput = $("#tir-initial");
+    if(document.activeElement !== initialInput){
+      initialInput.value = state.tirelireInitial ? String(state.tirelireInitial).replace(".", ",") : "";
+    }
+    const box = $("#tir-list");
+    const rows = state.tirelire.slice().sort((a,b)=>b.date.localeCompare(a.date));
+    box.innerHTML = "";
+    if(!rows.length && !state.tirelireInitial){ box.innerHTML = '<div class="empty">Aucun mouvement dans la tirelire.</div>'; return; }
+    if(state.tirelireInitial){
+      box.appendChild(ledgerRow("Solde initial déclaré", state.tirelireInitial, true));
+    }
+    rows.forEach(t=> box.appendChild(editableLedgerRow(t.id, "tirelire", t.note || (t.type==="depot"?"Dépôt":"Retrait"), t.amount, t.type==="retrait")));
+  }
+
+  function renderHistorique(){
+    const box = $("#hist-list");
+    let rows = combinedHistory();
+    if(histFilter !== "Tout"){
+      rows = rows.filter(r=> r.label === histFilter || (histFilter==="Tirelire" && r.kind==="tir"));
+    }
+    box.innerHTML = "";
+    if(!rows.length){ box.innerHTML = '<div class="empty">Aucune opération pour ce filtre.</div>'; return; }
+    rows.forEach(r=> box.appendChild(txRowEl(r)));
+  }
+
+  function renderCategoryManager(){
+    const box = $("#cat-manage-list");
+    box.innerHTML = "";
+    state.categories.forEach(c=>{
+      const el = document.createElement("div");
+      el.className = "cat-manage-item";
+      el.innerHTML = `
+        <span class="dot" style="background:${c.color}"></span>
+        <span class="name">${escapeHtml(c.name)}</span>
+        <button class="icon-btn" data-del="${c.id}">🗑</button>
+      `;
+      box.appendChild(el);
+    });
+    $$('#cat-manage-list [data-del]').forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const id = btn.getAttribute("data-del");
+        const used = state.transactions.some(t=>t.category===id);
+        if(used && !confirm("Des dépenses utilisent cette catégorie. Elles deviendront « Sans catégorie ». Continuer ?")) return;
+        state.categories = state.categories.filter(c=>c.id!==id);
+        saveState();
+        renderAll();
+        showToast("Catégorie supprimée");
+      });
+    });
+  }
+
+  // ---------------- Repas de la semaine ----------------
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+  function pickN(list, n){
+    const shuffled = shuffle(list);
+    const out = [];
+    for(let i=0;i<n;i++) out.push(shuffled[i % shuffled.length]);
+    return out;
+  }
+  function slotList(day, slot){
+    if(slot === "dejeuner") return day === "Vendredi" ? MEALS.couscous : MEALS.plats;
+    if(slot === "diner") return MEALS.soupes;
+    return MEALS.desserts;
+  }
+  function rerollMeal(dayIndex, slot){
+    if(!state.mealPlan) return;
+    const dayObj = state.mealPlan.days[dayIndex];
+    const list = slotList(dayObj.day, slot);
+    const current = dayObj[slot];
+    let choices = list.filter(x=>x!==current);
+    if(!choices.length) choices = list;
+    dayObj[slot] = choices[Math.floor(Math.random()*choices.length)];
+    saveState();
+    renderMealPlan();
+  }
+  function generateMealPlan(){
+    const soupes = pickN(MEALS.soupes, 7);
+    const platsNonVendredi = pickN(MEALS.plats, 6);
+    const couscousVendredi = pickN(MEALS.couscous, 1)[0];
+    const desserts = pickN(MEALS.desserts, 7);
+    let platIdx = 0;
+    const days = DAYS_ORDER.map((day, i)=>{
+      const dejeuner = day === "Vendredi" ? couscousVendredi : platsNonVendredi[platIdx++];
+      return { day, dejeuner, diner: soupes[i], dessert: desserts[i] };
+    });
+    state.mealPlan = { generatedAt: todayStr(), days };
+    saveState();
+  }
+  function renderMealPlan(){
+    const genEl = $("#meal-generated");
+    const box = $("#meal-days");
+    if(!state.mealPlan){
+      genEl.textContent = "Aucun programme généré pour l'instant";
+      box.innerHTML = '<div class="empty">Cliquez sur « Générer un programme » pour créer votre semaine de repas.</div>';
+      return;
+    }
+    genEl.textContent = "Généré le " + fmtDate(state.mealPlan.generatedAt);
+    box.innerHTML = "";
+    state.mealPlan.days.forEach((d, i)=>{
+      const el = document.createElement("div");
+      el.className = "meal-day-card";
+      const isFriday = d.day === "Vendredi";
+      const slots = [["dejeuner","Déjeuner",d.dejeuner], ["diner","Dîner",d.diner], ["dessert","Dessert",d.dessert]];
+      el.innerHTML = `
+        <div class="day-name">${isFriday ? "🕌" : "📅"} ${d.day}</div>
+        ${slots.map(([slot,label,name])=>`
+          <div class="meal-block">
+            <div class="meal-line">
+              <span class="tag">${label}</span>
+              <button class="meal-name-btn" data-day="${i}" data-slot="${slot}">${escapeHtml(name)}<span class="caret">▾</span></button>
+              <button class="mini-reroll" data-day="${i}" data-slot="${slot}" title="Changer ce repas">🔀</button>
+            </div>
+            <div class="recipe-box" data-recipe-key="${i}-${slot}" style="display:none;">${escapeHtml(RECIPES[name] || "Recette à venir.")}</div>
+          </div>
+        `).join("")}
+      `;
+      box.appendChild(el);
+    });
+  }
+
+  // ---------------- Fruits de saison ----------------
+  function renderFruits(){
+    const season = currentFruitSeason || currentSeason();
+    const real = currentSeason();
+    $("#season-banner").innerHTML = `
+      <div class="cur-season">Saison actuelle : <span>${real}</span></div>
+      <div style="font-size:22px;">${real==="Hiver"?"❄️":real==="Printemps"?"🌸":real==="Été"?"☀️":"🍂"}</div>
+    `;
+    $$("#season-filters .chip").forEach(c=> c.classList.toggle("active", c.dataset.s === season));
+    $("#fruit-season-title").textContent = "Fruits — " + season;
+    const grid = $("#fruit-grid");
+    grid.innerHTML = "";
+    (FRUITS[season] || []).forEach(f=>{
+      const el = document.createElement("div");
+      el.className = "fruit-badge";
+      el.innerHTML = `<span class="fic">${f.ic}</span><span>${escapeHtml(f.name)}</span>`;
+      grid.appendChild(el);
+    });
+  }
+
+  // ---------------- Statistiques ----------------
+  function formatMonthLabel(key){
+    const [y,m] = key.split("-");
+    const d = new Date(Number(y), Number(m)-1, 1);
+    return d.toLocaleDateString("fr-FR", {month:"long", year:"numeric"});
+  }
+  function computeStats(){
+    const depenses = state.transactions.filter(t=>t.type==="depense");
+    const revenus = state.transactions.filter(t=>t.type==="revenu");
+    const totalOps = state.transactions.length + state.tirelire.length;
+    const totalDep = depenses.reduce((a,t)=>a+t.amount,0);
+    const totalRev = revenus.reduce((a,t)=>a+t.amount,0);
+    const avgDep = depenses.length ? totalDep/depenses.length : 0;
+    const avgRev = revenus.length ? totalRev/revenus.length : 0;
+    const biggest = depenses.slice().sort((a,b)=>b.amount-a.amount)[0] || null;
+    const byCat = {};
+    depenses.forEach(t=>{ byCat[t.category] = (byCat[t.category]||0) + t.amount; });
+    let topCat = null;
+    Object.entries(byCat).forEach(([catId, amount])=>{
+      if(!topCat || amount > topCat.amount) topCat = {catId, amount};
+    });
+    const savingsRate = totalRev > 0 ? (tirelireBalance()/totalRev*100) : 0;
+    const soldeNet = totalRev - totalDep;
+
+    const byMonth = {};
+    state.transactions.forEach(t=>{
+      const key = t.date.slice(0,7);
+      if(!byMonth[key]) byMonth[key] = {revenu:0, depense:0};
+      byMonth[key][t.type] += t.amount;
+    });
+    const months = Object.entries(byMonth).sort((a,b)=> b[0].localeCompare(a[0])).slice(0,6);
+
+    return { totalOps, avgDep, avgRev, biggest, topCat, savingsRate, soldeNet, months, totalDep, totalRev };
+  }
+  function renderStats(){
+    const s = computeStats();
+    const grid = $("#stat-grid");
+    grid.innerHTML = `
+      <div class="stat-box"><div class="sv">${s.totalOps}</div><div class="sl">Opérations enregistrées</div></div>
+      <div class="stat-box"><div class="sv">${fmtMoney(s.soldeNet)}</div><div class="sl">Solde net (revenus − dépenses)</div></div>
+      <div class="stat-box"><div class="sv">${fmtMoney(s.avgDep)}</div><div class="sl">Dépense moyenne</div></div>
+      <div class="stat-box"><div class="sv">${fmtMoney(s.avgRev)}</div><div class="sl">Revenu moyen</div></div>
+      <div class="stat-box"><div class="sv">${s.savingsRate.toFixed(1)}%</div><div class="sl">Taux d'épargne (tirelire / revenus)</div></div>
+      <div class="stat-box"><div class="sv">${fmtMoney(tirelireBalance())}</div><div class="sl">Épargné dans la tirelire</div></div>
+    `;
+
+    const topCatBox = $("#stat-top-cat");
+    if(s.topCat){
+      const cat = catById(s.topCat.catId) || {name:"Sans catégorie", color:"#8a9a8d"};
+      const pct = s.totalDep > 0 ? Math.round((s.topCat.amount/s.totalDep)*100) : 0;
+      topCatBox.innerHTML = `
+        <div class="cat-row">
+          <div class="top">
+            <span class="name"><span class="dot" style="background:${cat.color}"></span>${escapeHtml(cat.name)}</span>
+            <span class="amt">${fmtMoney(s.topCat.amount)} (${pct}%)</span>
+          </div>
+          <div class="track"><div class="fill-bar" style="width:${Math.max(3,pct)}%; background:${cat.color};"></div></div>
+        </div>`;
+    } else {
+      topCatBox.innerHTML = '<div class="empty">Pas encore de dépense enregistrée.</div>';
+    }
+
+    const bigBox = $("#stat-biggest");
+    if(s.biggest){
+      const cat = catById(s.biggest.category) || {name:"Sans catégorie"};
+      bigBox.innerHTML = "";
+      bigBox.appendChild(txRowEl({
+        date:s.biggest.date, label:"Dépense", cat:cat.name, color:"#d1665a",
+        name:s.biggest.name, signed:-s.biggest.amount, note:s.biggest.note, kind:"tx", rawType:"depense"
+      }));
+    } else {
+      bigBox.innerHTML = '<div class="empty">Pas encore de dépense enregistrée.</div>';
+    }
+
+    const monthsBox = $("#stat-months");
+    monthsBox.innerHTML = "";
+    if(!s.months.length){
+      monthsBox.innerHTML = '<div class="empty">Aucune donnée mensuelle pour l\'instant.</div>';
+    } else {
+      const maxVal = Math.max(...s.months.map(([,v])=>Math.max(v.revenu,v.depense)), 1);
+      s.months.forEach(([key, v])=>{
+        const row = document.createElement("div");
+        row.className = "month-row";
+        const revPct = Math.max(2, Math.round((v.revenu/maxVal)*100));
+        const depPct = Math.max(2, Math.round((v.depense/maxVal)*100));
+        row.innerHTML = `
+          <div class="ml">${formatMonthLabel(key)}</div>
+          <div class="mbar"><span class="lab">R</span><div class="track"><div class="fill-bar" style="width:${revPct}%; background:var(--green);"></div></div><span class="amt" style="color:var(--green);">${fmtMoney(v.revenu)}</span></div>
+          <div class="mbar"><span class="lab">D</span><div class="track"><div class="fill-bar" style="width:${depPct}%; background:var(--red);"></div></div><span class="amt" style="color:var(--red);">${fmtMoney(v.depense)}</span></div>
+        `;
+        monthsBox.appendChild(row);
+      });
+    }
+  }
+
+  // ---------------- Export PDF ----------------
+  function pdfHeader(doc, title){
+    doc.setFont("helvetica", "bold"); doc.setFontSize(16);
+    doc.text(title, 14, 18);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(120);
+    doc.text("Mon Portefeuille — Nassim Fitcha — généré le " + new Date().toLocaleDateString("fr-FR"), 14, 24);
+    doc.setTextColor(20);
+    doc.setFontSize(10);
+    return 32;
+  }
+  function pdfCheckPage(doc, y, margin){
+    if(y > (margin || 280)){ doc.addPage(); return 18; }
+    return y;
+  }
+  function hasPdfLib(){
+    if(!(window.jspdf && window.jspdf.jsPDF)){ showToast("⚠ PDF indisponible (connexion internet requise)"); return false; }
+    return true;
+  }
+
+  function generatePdfHistorique(){
+    if(!hasPdfLib()) return;
+    const doc = new window.jspdf.jsPDF();
+    let y = pdfHeader(doc, "Historique complet");
+    let rows = combinedHistory();
+    if(histFilter !== "Tout"){
+      rows = rows.filter(r=> r.label === histFilter || (histFilter==="Tirelire" && r.kind==="tir"));
+    }
+    doc.setFont("helvetica", "bold");
+    doc.text("Date", 14, y); doc.text("Type", 38, y); doc.text("Catégorie", 74, y);
+    doc.text("Nom", 110, y); doc.text("Montant", 178, y);
+    y += 6;
+    doc.setFont("helvetica", "normal");
+    if(!rows.length){ doc.text("Aucune opération.", 14, y); }
+    rows.forEach(r=>{
+      y = pdfCheckPage(doc, y);
+      doc.text(String(r.date), 14, y);
+      doc.text(String(r.label), 38, y);
+      doc.text(String(r.cat).slice(0,18), 74, y);
+      doc.text(String(r.name).slice(0,28), 110, y);
+      const sign = r.signed >= 0 ? "+" : "";
+      doc.text(sign + fmtMoney(r.signed), 178, y);
+      y += 6;
+    });
+    doc.save("historique_portefeuille_" + todayStr() + ".pdf");
+    showToast("PDF exporté");
+  }
+
+  function generatePdfStats(){
+    if(!hasPdfLib()) return;
+    const doc = new window.jspdf.jsPDF();
+    let y = pdfHeader(doc, "Statistiques financières");
+    const s = computeStats();
+    doc.setFontSize(11);
+    const lines = [
+      "Opérations enregistrées : " + s.totalOps,
+      "Solde net (revenus − dépenses) : " + fmtMoney(s.soldeNet),
+      "Dépense moyenne : " + fmtMoney(s.avgDep),
+      "Revenu moyen : " + fmtMoney(s.avgRev),
+      "Taux d'épargne (tirelire / revenus) : " + s.savingsRate.toFixed(1) + " %",
+      "Épargné dans la tirelire : " + fmtMoney(tirelireBalance())
+    ];
+    lines.forEach(l=>{ y = pdfCheckPage(doc, y); doc.text(l, 14, y); y += 7; });
+    if(s.topCat){
+      const cat = catById(s.topCat.catId) || {name:"Sans catégorie"};
+      y = pdfCheckPage(doc, y);
+      doc.text("Catégorie la plus dépensière : " + cat.name + " (" + fmtMoney(s.topCat.amount) + ")", 14, y);
+      y += 9;
+    }
+    if(s.biggest){
+      y = pdfCheckPage(doc, y);
+      doc.text("Plus grosse dépense : " + s.biggest.name + " — " + fmtMoney(s.biggest.amount) + " (" + fmtDate(s.biggest.date) + ")", 14, y);
+      y += 11;
+    }
+    y = pdfCheckPage(doc, y);
+    doc.setFont("helvetica", "bold"); doc.text("Répartition par mois", 14, y); y += 7;
+    doc.setFont("helvetica", "normal");
+    if(!s.months.length){ doc.text("Aucune donnée mensuelle.", 14, y); }
+    s.months.forEach(([key, v])=>{
+      y = pdfCheckPage(doc, y);
+      doc.text(formatMonthLabel(key) + " — Revenus : " + fmtMoney(v.revenu) + "   Dépenses : " + fmtMoney(v.depense), 14, y);
+      y += 7;
+    });
+    doc.save("statistiques_portefeuille_" + todayStr() + ".pdf");
+    showToast("PDF exporté");
+  }
+
+  function generatePdfMealPlan(){
+    if(!state.mealPlan){ showToast("Générez d'abord un programme"); return; }
+    if(!hasPdfLib()) return;
+    const doc = new window.jspdf.jsPDF();
+    let y = pdfHeader(doc, "Programme de repas de la semaine");
+    state.mealPlan.days.forEach(d=>{
+      y = pdfCheckPage(doc, y);
+      doc.setFont("helvetica", "bold"); doc.setFontSize(12.5);
+      doc.text(d.day, 14, y); y += 6.5;
+      doc.setFontSize(9.5);
+      [["Déjeuner", d.dejeuner], ["Dîner", d.diner], ["Dessert", d.dessert]].forEach(([label, name])=>{
+        y = pdfCheckPage(doc, y);
+        doc.setFont("helvetica", "bold");
+        doc.text(label + " — " + name, 16, y);
+        y += 5;
+        doc.setFont("helvetica", "normal");
+        const recipe = RECIPES[name] || "";
+        if(recipe){
+          const wrapped = doc.splitTextToSize(recipe, 178);
+          wrapped.forEach(line=>{
+            y = pdfCheckPage(doc, y);
+            doc.text(line, 20, y);
+            y += 4.5;
+          });
+        }
+        y += 2;
+      });
+      y += 4;
+    });
+    doc.save("programme_repas_" + todayStr() + ".pdf");
+    showToast("PDF téléchargé");
+  }
+
+  function renderAll(){
+    renderBalances();
+    renderCategoryBreakdown();
+    renderRecent();
+    renderCategorySelect();
+    renderDepList();
+    renderRevList();
+    renderTirList();
+    renderHistorique();
+    renderCategoryManager();
+    renderMealPlan();
+    renderFruits();
+    renderStats();
+    refreshSecurityUI();
+  }
+
+  // ---------------- Navigation ----------------
+  const SUB_VIEWS = ["historique", "repas", "fruits", "stats"];
+
+  function showView(name){
+    $$(".view").forEach(v=>v.classList.remove("active"));
+    $("#view-" + name).classList.add("active");
+    const navTarget = SUB_VIEWS.includes(name) ? "plus" : name;
+    $$(".nav-btn").forEach(b=>b.classList.toggle("active", b.dataset.view===navTarget));
+    window.scrollTo(0,0);
+  }
+
+  $$(".nav-btn").forEach(btn=>{
+    btn.addEventListener("click", ()=> showView(btn.dataset.view));
+  });
+
+  $$(".menu-item[data-target]").forEach(btn=>{
+    btn.addEventListener("click", ()=> showView(btn.dataset.target));
+  });
+  $("#menu-categories").addEventListener("click", ()=> $("#modal-cat").classList.add("open"));
+  $$("[data-back]").forEach(btn=>{
+    btn.addEventListener("click", ()=> showView("plus"));
+  });
+
+  $("#btn-meal-generate").addEventListener("click", ()=>{
+    generateMealPlan();
+    renderMealPlan();
+    showToast("Nouveau programme généré 🍽️");
+  });
+  $("#btn-meal-pdf").addEventListener("click", generatePdfMealPlan);
+
+  $("#meal-days").addEventListener("click", (e)=>{
+    const nameBtn = e.target.closest(".meal-name-btn");
+    const rerollBtn = e.target.closest(".mini-reroll");
+    if(nameBtn){
+      const key = nameBtn.dataset.day + "-" + nameBtn.dataset.slot;
+      const box = document.querySelector('.recipe-box[data-recipe-key="' + key + '"]');
+      if(box) box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+    if(rerollBtn){
+      rerollMeal(Number(rerollBtn.dataset.day), rerollBtn.dataset.slot);
+    }
+  });
+
+  $$("#season-filters .chip").forEach(chip=>{
+    chip.addEventListener("click", ()=>{
+      currentFruitSeason = chip.dataset.s;
+      renderFruits();
+    });
+  });
+
+  // ---------------- Formulaires ----------------
+  function parseAmount(raw){
+    const n = parseFloat(String(raw).replace(",", "."));
+    return n;
+  }
+
+  $("#dep-submit").addEventListener("click", ()=>{
+    const name = $("#dep-name").value.trim();
+    const amount = parseAmount($("#dep-amount").value);
+    const date = $("#dep-date").value || todayStr();
+    const category = $("#dep-category").value;
+    const note = $("#dep-note").value.trim();
+
+    if(!name){ showToast("Merci d'indiquer un nom"); return; }
+    if(!amount || amount <= 0){ showToast("Montant invalide"); return; }
+
+    if(depEditId){
+      const t = state.transactions.find(x=>x.id===depEditId);
+      if(t){ Object.assign(t, {category, name, amount, date, note}); }
+      depEditId = null;
+      $("#dep-submit").textContent = "+ Enregistrer la dépense";
+      $("#dep-cancel-edit").style.display = "none";
+      showToast("Dépense mise à jour");
+    } else {
+      state.transactions.push({id:uid(), type:"depense", category, name, amount, date, note});
+      showToast("Dépense enregistrée");
+    }
+    saveState();
+    $("#dep-name").value=""; $("#dep-amount").value=""; $("#dep-note").value="";
+    $("#dep-date").value = todayStr();
+    renderAll();
+  });
+
+  $("#dep-cancel-edit").addEventListener("click", ()=>{
+    depEditId = null;
+    $("#dep-name").value=""; $("#dep-amount").value=""; $("#dep-note").value="";
+    $("#dep-date").value = todayStr();
+    $("#dep-submit").textContent = "+ Enregistrer la dépense";
+    $("#dep-cancel-edit").style.display = "none";
+  });
+
+  $("#dep-list").addEventListener("click", (e)=>{
+    const editBtn = e.target.closest(".edit-btn");
+    const delBtn = e.target.closest(".del-btn");
+    if(editBtn){
+      const t = state.transactions.find(x=>x.id===editBtn.dataset.id);
+      if(!t) return;
+      depEditId = t.id;
+      $("#dep-name").value = t.name;
+      $("#dep-amount").value = String(t.amount).replace(".", ",");
+      $("#dep-date").value = t.date;
+      $("#dep-category").value = t.category;
+      $("#dep-note").value = t.note || "";
+      $("#dep-submit").textContent = "💾 Mettre à jour la dépense";
+      $("#dep-cancel-edit").style.display = "inline-block";
+    }
+    if(delBtn){
+      if(!confirm("Supprimer cette dépense ?")) return;
+      state.transactions = state.transactions.filter(x=>x.id!==delBtn.dataset.id);
+      saveState(); renderAll();
+      showToast("Dépense supprimée");
+    }
+  });
+
+  $("#rev-submit").addEventListener("click", ()=>{
+    const name = $("#rev-name").value.trim();
+    const amount = parseAmount($("#rev-amount").value);
+    const date = $("#rev-date").value || todayStr();
+    const note = $("#rev-note").value.trim();
+
+    if(!name){ showToast("Merci d'indiquer un nom"); return; }
+    if(!amount || amount <= 0){ showToast("Montant invalide"); return; }
+
+    if(revEditId){
+      const t = state.transactions.find(x=>x.id===revEditId);
+      if(t){ Object.assign(t, {name, amount, date, note}); }
+      revEditId = null;
+      $("#rev-submit").textContent = "+ Enregistrer le revenu";
+      $("#rev-cancel-edit").style.display = "none";
+      showToast("Revenu mis à jour");
+    } else {
+      state.transactions.push({id:uid(), type:"revenu", name, amount, date, note});
+      showToast("Revenu enregistré");
+    }
+    saveState();
+    $("#rev-name").value=""; $("#rev-amount").value=""; $("#rev-note").value="";
+    $("#rev-date").value = todayStr();
+    renderAll();
+  });
+
+  $("#rev-cancel-edit").addEventListener("click", ()=>{
+    revEditId = null;
+    $("#rev-name").value=""; $("#rev-amount").value=""; $("#rev-note").value="";
+    $("#rev-date").value = todayStr();
+    $("#rev-submit").textContent = "+ Enregistrer le revenu";
+    $("#rev-cancel-edit").style.display = "none";
+  });
+
+  $("#rev-list").addEventListener("click", (e)=>{
+    const editBtn = e.target.closest(".edit-btn");
+    const delBtn = e.target.closest(".del-btn");
+    if(editBtn){
+      const t = state.transactions.find(x=>x.id===editBtn.dataset.id);
+      if(!t) return;
+      revEditId = t.id;
+      $("#rev-name").value = t.name;
+      $("#rev-amount").value = String(t.amount).replace(".", ",");
+      $("#rev-date").value = t.date;
+      $("#rev-note").value = t.note || "";
+      $("#rev-submit").textContent = "💾 Mettre à jour le revenu";
+      $("#rev-cancel-edit").style.display = "inline-block";
+    }
+    if(delBtn){
+      if(!confirm("Supprimer ce revenu ?")) return;
+      state.transactions = state.transactions.filter(x=>x.id!==delBtn.dataset.id);
+      saveState(); renderAll();
+      showToast("Revenu supprimé");
+    }
+  });
+
+  $("#tir-initial-save").addEventListener("click", ()=>{
+    const raw = $("#tir-initial").value.trim();
+    const amount = raw === "" ? 0 : parseAmount(raw);
+    if(isNaN(amount) || amount < 0){ showToast("Montant invalide"); return; }
+    state.tirelireInitial = amount;
+    saveState();
+    renderAll();
+    showToast("Solde initial enregistré");
+  });
+
+  function updateTirSubmitLabel(){
+    const editing = !!tirEditId;
+    if(tirMode === "depot"){
+      $("#tir-submit").textContent = editing ? "💾 Mettre à jour le dépôt" : "Valider le dépôt";
+      $("#tir-submit").className = "btn btn-gold";
+    } else {
+      $("#tir-submit").textContent = editing ? "💾 Mettre à jour le retrait" : "Valider le retrait";
+      $("#tir-submit").className = "btn btn-expense";
+    }
+  }
+  function setTirMode(mode){
+    tirMode = mode;
+    $("#seg-depot").classList.toggle("active-deposit", mode==="depot");
+    $("#seg-retrait").classList.toggle("active-retrait", mode==="retrait");
+    updateTirSubmitLabel();
+  }
+
+  $("#seg-depot").addEventListener("click", ()=> setTirMode("depot"));
+  $("#seg-retrait").addEventListener("click", ()=> setTirMode("retrait"));
+
+  $("#tir-submit").addEventListener("click", ()=>{
+    const amount = parseAmount($("#tir-amount").value);
+    const date = $("#tir-date").value || todayStr();
+    const note = $("#tir-note").value.trim();
+
+    if(!amount || amount <= 0){ showToast("Montant invalide"); return; }
+
+    if(tirEditId){
+      const t = state.tirelire.find(x=>x.id===tirEditId);
+      if(t){
+        if(tirMode === "retrait"){
+          const otherBalance = tirelireBalance() - (t.type==="depot" ? t.amount : -t.amount);
+          if(amount > otherBalance){ showToast("Solde de tirelire insuffisant"); return; }
+        }
+        Object.assign(t, {type:tirMode, amount, date, note});
+      }
+      tirEditId = null;
+      $("#tir-cancel-edit").style.display = "none";
+      updateTirSubmitLabel();
+      showToast("Mouvement mis à jour");
+    } else {
+      if(tirMode === "retrait" && amount > tirelireBalance()){
+        showToast("Solde de tirelire insuffisant"); return;
+      }
+      state.tirelire.push({id:uid(), type:tirMode, amount, date, note});
+      showToast(tirMode==="depot" ? "Dépôt effectué" : "Retrait effectué");
+    }
+    saveState();
+    $("#tir-amount").value=""; $("#tir-note").value="";
+    $("#tir-date").value = todayStr();
+    renderAll();
+  });
+
+  $("#tir-cancel-edit").addEventListener("click", ()=>{
+    tirEditId = null;
+    $("#tir-amount").value=""; $("#tir-note").value="";
+    $("#tir-date").value = todayStr();
+    setTirMode("depot");
+    $("#tir-cancel-edit").style.display = "none";
+  });
+
+  $("#tir-list").addEventListener("click", (e)=>{
+    const editBtn = e.target.closest(".edit-btn");
+    const delBtn = e.target.closest(".del-btn");
+    if(editBtn){
+      const t = state.tirelire.find(x=>x.id===editBtn.dataset.id);
+      if(!t) return;
+      tirEditId = t.id;
+      $("#tir-amount").value = String(t.amount).replace(".", ",");
+      $("#tir-date").value = t.date;
+      $("#tir-note").value = t.note || "";
+      setTirMode(t.type);
+      $("#tir-cancel-edit").style.display = "inline-block";
+    }
+    if(delBtn){
+      if(!confirm("Supprimer ce mouvement de tirelire ?")) return;
+      state.tirelire = state.tirelire.filter(x=>x.id!==delBtn.dataset.id);
+      saveState(); renderAll();
+      showToast("Mouvement supprimé");
+    }
+  });
+
+  $$("#hist-filters .chip").forEach(chip=>{
+    chip.addEventListener("click", ()=>{
+      $$("#hist-filters .chip").forEach(c=>c.classList.remove("active"));
+      chip.classList.add("active");
+      histFilter = chip.dataset.f;
+      renderHistorique();
+    });
+  });
+
+  $("#btn-export").addEventListener("click", ()=>{
+    const rows = combinedHistory();
+    let csv = "Date;Type;Categorie;Nom;Montant;Note\n";
+    rows.forEach(r=>{
+      csv += [r.date, r.label, r.cat, r.name, r.signed.toFixed(2), (r.note||"").replace(/;/g,",")].join(";") + "\n";
+    });
+    const blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "historique_portefeuille.csv";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("Export CSV téléchargé");
+  });
+  $("#btn-export-pdf").addEventListener("click", generatePdfHistorique);
+  $("#btn-stats-pdf").addEventListener("click", generatePdfStats);
+
+  // ---------------- Modal catégories ----------------
+  $("#btn-settings").addEventListener("click", ()=> $("#modal-cat").classList.add("open"));
+  $("#modal-close").addEventListener("click", ()=> $("#modal-cat").classList.remove("open"));
+  $("#modal-cat").addEventListener("click", (e)=>{ if(e.target.id === "modal-cat") $("#modal-cat").classList.remove("open"); });
+
+  $("#newcat-submit").addEventListener("click", ()=>{
+    const name = $("#newcat-name").value.trim();
+    const color = $("#newcat-color").value;
+    if(!name){ showToast("Merci d'indiquer un nom"); return; }
+    if(state.categories.some(c=>c.name.toLowerCase()===name.toLowerCase())){
+      showToast("Cette catégorie existe déjà"); return;
+    }
+    state.categories.push({id:uid(), name, color});
+    saveState();
+    $("#newcat-name").value = "";
+    renderAll();
+    showToast("Catégorie ajoutée");
+  });
+
+  // ---------------- Modal Sécurité ----------------
+  $("#menu-security").addEventListener("click", ()=>{ refreshSecurityUI(); $("#modal-security").classList.add("open"); });
+  $("#sec-close").addEventListener("click", ()=> $("#modal-security").classList.remove("open"));
+  $("#modal-security").addEventListener("click", (e)=>{ if(e.target.id==="modal-security") $("#modal-security").classList.remove("open"); });
+
+  function secError(msg){
+    const el = $("#sec-error");
+    el.textContent = msg;
+    el.style.display = "block";
+  }
+
+  $("#sec-enable-btn").addEventListener("click", async ()=>{
+    const p1 = $("#sec-new1").value;
+    const p2 = $("#sec-new2").value;
+    if(!p1 || p1.length < 4){ secError("Le mot de passe doit contenir au moins 4 caractères."); return; }
+    if(p1 !== p2){ secError("Les deux mots de passe ne correspondent pas."); return; }
+    state.security = { enabled:true, hash: await hashText(p1) };
+    saveState();
+    $("#sec-new1").value = ""; $("#sec-new2").value = "";
+    refreshSecurityUI();
+    showToast("Verrouillage activé");
+  });
+
+  $("#sec-change-btn").addEventListener("click", async ()=>{
+    const current = $("#sec-current").value;
+    const p1 = $("#sec-change1").value;
+    const p2 = $("#sec-change2").value;
+    const curHash = await hashText(current);
+    if(curHash !== state.security.hash){ secError("Mot de passe actuel incorrect."); return; }
+    if(!p1 && !p2){ secError("Saisissez un nouveau mot de passe à changer."); return; }
+    if(p1.length < 4){ secError("Le nouveau mot de passe doit contenir au moins 4 caractères."); return; }
+    if(p1 !== p2){ secError("Les deux nouveaux mots de passe ne correspondent pas."); return; }
+    state.security.hash = await hashText(p1);
+    saveState();
+    $("#sec-current").value = ""; $("#sec-change1").value = ""; $("#sec-change2").value = "";
+    $("#sec-error").style.display = "none";
+    showToast("Mot de passe modifié");
+  });
+
+  $("#sec-disable-btn").addEventListener("click", async ()=>{
+    const current = $("#sec-current").value;
+    const curHash = await hashText(current);
+    if(curHash !== state.security.hash){ secError("Mot de passe actuel incorrect."); return; }
+    state.security = { enabled:false, hash:"" };
+    saveState();
+    $("#sec-current").value = "";
+    refreshSecurityUI();
+    showToast("Verrouillage désactivé");
+  });
+
+  $("#btn-lock-now").addEventListener("click", ()=>{
+    $("#modal-security").classList.remove("open");
+    showLockScreen();
+  });
+  $("#lock-submit").addEventListener("click", tryUnlock);
+  $("#lock-password").addEventListener("keydown", (e)=>{ if(e.key === "Enter") tryUnlock(); });
+
+  $("#reset-all-btn").addEventListener("click", async ()=>{
+    const errEl = $("#reset-error");
+    errEl.style.display = "none";
+
+    if(state.security.enabled){
+      const pwd = $("#reset-password").value;
+      const h = await hashText(pwd);
+      if(h !== state.security.hash){
+        errEl.textContent = "Mot de passe incorrect.";
+        errEl.style.display = "block";
+        return;
+      }
+    }
+    if(!confirm("Cette action supprimera DÉFINITIVEMENT vos revenus, dépenses et données de tirelire (catégories, repas et mot de passe conservés). Voulez-vous vraiment continuer ?")){
+      return;
+    }
+    if(!confirm("Dernière confirmation : êtes-vous certain de vouloir réinitialiser vos finances ? Cette action est irréversible.")){
+      return;
+    }
+    resetFinances();
+    $("#modal-security").classList.remove("open");
+    showToast("Revenus, dépenses et tirelire réinitialisés");
+  });
+
+  // ---------------- Modal Sauvegarde ----------------
+  $("#menu-backup").addEventListener("click", ()=>{
+    $("#backup-msg").style.display = "none";
+    $("#backup-file-input").value = "";
+    $("#modal-backup").classList.add("open");
+  });
+  $("#backup-close").addEventListener("click", ()=> $("#modal-backup").classList.remove("open"));
+  $("#modal-backup").addEventListener("click", (e)=>{ if(e.target.id==="modal-backup") $("#modal-backup").classList.remove("open"); });
+
+  $("#backup-export-btn").addEventListener("click", exportBackup);
+  $("#backup-restore-btn").addEventListener("click", ()=>{
+    const input = $("#backup-file-input");
+    if(!input.files || !input.files[0]){
+      const msg = $("#backup-msg");
+      msg.style.color = "var(--red)";
+      msg.textContent = "Merci de choisir un fichier de sauvegarde (.json) d'abord.";
+      msg.style.display = "block";
+      return;
+    }
+    restoreBackup(input.files[0]);
+  });
+
+  // ---------------- Init ----------------
+  async function init(){
+    await loadState();
+    $("#dep-date").value = todayStr();
+    $("#rev-date").value = todayStr();
+    $("#tir-date").value = todayStr();
+    $("#loading").style.display = "none";
+    if(state.security && state.security.enabled){
+      showLockScreen();
+    } else {
+      renderAll();
+      $("#app").style.display = "flex";
+    }
+  }
+
+  init();
+})();
+</script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
